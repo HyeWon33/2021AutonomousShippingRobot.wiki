@@ -62,8 +62,7 @@
 ![KakaoTalk_20211222_022512669](https://user-images.githubusercontent.com/52944554/150116506-57096860-da30-4a97-bb88-10216e5ca17a.jpg)
 
 
-
-~~~c++
+```c++
 //test_turtle_mani
 
 #include "test_turtle_mani.hpp"
@@ -79,8 +78,6 @@ ros::Publisher fin_act_pub;
 ros::Publisher gripper_error_pub;
 bool arrive_home;
 int check_mode;
-
-std_msgs::Bool error;
 
 OpenMani::OpenMani()
 :n("")
@@ -110,14 +107,14 @@ OpenMani::~OpenMani()
 	}
 }
 
-bool OpenMani::setTaskSpacePath(std::vector<double> kinematics_pose, double path_time) //원하는 xyz로 팔 움직이기
+bool OpenMani::setTaskSpacePath(std::vector<double> kinematics_pose, double path_time) //원하는 xyz로 팔 움직이게 하는 함수
 {
 	ROS_INFO("setTaskSpacePath");
 	ros::AsyncSpinner spinner(1); 
 	spinner.start();
 	if(!kinematics_pose.empty()){
 		geometry_msgs::Pose target_pose;
-		target_pose.position.x = kinematics_pose.at(0) + 0.01; ////////////////////////////////////////////////////////////////////
+		target_pose.position.x = kinematics_pose.at(0) + 0.01; 
 		target_pose.position.y = kinematics_pose.at(1);
 		target_pose.position.z = kinematics_pose.at(2) + 0.01;
 		
@@ -137,7 +134,7 @@ bool OpenMani::setTaskSpacePath(std::vector<double> kinematics_pose, double path
 	}
 }
 
-bool OpenMani::setJointSpacePath(std::vector<double> joint_angle, double path_time) //원하는 관절각으로 팔 움직이기
+bool OpenMani::setJointSpacePath(std::vector<double> joint_angle, double path_time) //원하는 관절각으로 팔 움직이게 하는 함수
 {
 	ROS_INFO("setJointSpacePath");
 	ros::AsyncSpinner spinner(1); 
@@ -165,12 +162,11 @@ bool OpenMani::setJointSpacePath(std::vector<double> joint_angle, double path_ti
 
 	move_group_->move();
 
-
 	spinner.stop();
 	return true;
 }
 
-bool OpenMani::setToolControl(std::vector<double> joint_angle) //gripper 제어
+bool OpenMani::setToolControl(std::vector<double> joint_angle) //gripper 제어하는 함수
 {
 	ROS_INFO("setToolControl");
 	ros::AsyncSpinner spinner(1); 
@@ -201,7 +197,7 @@ bool OpenMani::setToolControl(std::vector<double> joint_angle) //gripper 제어
 
 }
 
-void OpenMani::updateRobotState() 
+void OpenMani::updateRobotState() //팔의 상태를 업데이트 하는 함수
 {
 	ros::AsyncSpinner spinner(1); 
 	spinner.start();
@@ -214,25 +210,23 @@ void OpenMani::updateRobotState()
 
 	temp_angle.push_back(jointValues2.at(0));
 
-    if(check_mode == 6){ //6번 : gripper 잡았나 못 잡았나 판단.
+    if(check_mode == 6){ //6번 : gripper 잡았나 못 잡았나 판단
 
 		ROS_INFO("girpper value : %f", jointValues2.at(0));
 
-		if((jointValues2.at(0)  >= -0.006) && (jointValues2.at(0) <= 0.005)) {
+		if((jointValues2.at(0)  >= -0.006) && (jointValues2.at(0) <= 0.005)) { //제대로 잡은 경우
 			error.data = false;
-		}//제대로 잡은 경우
-		else {
+		}
+		else { //제대로 잡지 못한 경우
 			error.data = true;
-		} //제대로 잡지 못한 경우
+		} 
 		
 		ROS_INFO("error : %d", error.data);
 		gripper_error_pub.publish(error);
-			
 	}
 
 	geometry_msgs::Pose current_pose = move_group_->getCurrentPose().pose;  
-	
-	current_pose_pub.publish(current_pose);
+	current_pose_pub.publish(current_pose); //현재 좌표를 전송한다.
 }
 
 void OpenMani::demoSequence()
@@ -240,7 +234,6 @@ void OpenMani::demoSequence()
 	std::vector<double> joint_angle;
 	std::vector<double> gripper_value;
 	bool b;
-
     std_msgs::Bool finish_act;
 	finish_act.data = true;
 
@@ -249,7 +242,7 @@ void OpenMani::demoSequence()
 
     if(check_mode == 0){ //0번  : 대기
         ROS_INFO("wait 0");
-        fin_act_pub.publish(finish_act);
+        fin_act_pub.publish(finish_act); //finish_act를 pub한다.
     }
 
 
@@ -257,11 +250,11 @@ void OpenMani::demoSequence()
 
         ROS_INFO("gripper open");
 
-        gripper_value.push_back(0.01);
+        gripper_value.push_back(0.01); 
         b = setToolControl(gripper_value);
 
-        if(b == true){
-			fin_act_pub.publish(finish_act);
+        if(b == true){ 
+			fin_act_pub.publish(finish_act); 
         }
     }
     else if(check_mode == 2){ //2번  : gripper close
@@ -311,8 +304,6 @@ void OpenMani::demoSequence()
 			fin_act_pub.publish(finish_act);
         }
     }
-
-
 }
 
 void OpenMani::publishCallback(const ros::TimerEvent&) 
@@ -322,8 +313,6 @@ void OpenMani::publishCallback(const ros::TimerEvent&)
 
 	if (!kinematic_pose_sub.empty())
 		demoSequence();
-
-
 }
 
 void PoseCallback(const geometry_msgs::Pose &msg){ //물체 xyz입력 받는다.
@@ -345,19 +334,19 @@ void checkmode(const std_msgs::Int32& mgs) //번호 입력 받는다.
 
 int main(int argc, char **argv){
     
-	ros::init(argc, argv,"test_turtle_mani");
-	ros::AsyncSpinner spinner(1); 
-	spinner.start();
+    ros::init(argc, argv,"test_turtle_mani");
+    ros::AsyncSpinner spinner(1); 
+    spinner.start();
 	
-	OpenMani OpenMani;
-	if ( ! ros::master::check() )
-		return false;
+    OpenMani OpenMani;
+    if ( ! ros::master::check() )
+	    return false;
 	
-	ros::NodeHandle nh("");
+    ros::NodeHandle nh("");
 
-	ros::Subscriber sub_ = nh.subscribe("a_about_m_pos", 1, PoseCallback); //sub aruco xyz
-	ros::Timer publish_timer = nh.createTimer(ros::Duration(1.0), &OpenMani::publishCallback, &OpenMani);
-	ros::Subscriber sub = nh.subscribe("check_mode", 1, checkmode); 
+    ros::Subscriber sub_ = nh.subscribe("a_about_m_pos", 1, PoseCallback); //sub aruco xyz
+    ros::Timer publish_timer = nh.createTimer(ros::Duration(1.0), &OpenMani::publishCallback, &OpenMani);
+    ros::Subscriber sub = nh.subscribe("check_mode", 1, checkmode); 
 
     current_pose_pub = nh.advertise<geometry_msgs::Pose>("mani_pos", 1); //arm xyz pub
     gripper_error_pub = nh.advertise<std_msgs::Bool>("mani_error", 1); //gripper error
@@ -370,8 +359,8 @@ int main(int argc, char **argv){
 	}
 	
 }
-~~~
 
+```
 
 
 
@@ -406,21 +395,19 @@ void ppw_value(const std_msgs::String& msg){ //지금 동작 해야하는 것 pp
 }
 
 void finish_act_value(const std_msgs::Bool& msg){ //한 동작 끝났다는 것을 받는다.
-
     fin_act_value = msg.data;
 }
-
 
 int main(int argc, char **argv){
 
     ROS_INFO("main");
-	ros::init(argc, argv,"test_turtle_mani_with_kine");
-	ros::NodeHandle nh;
+    ros::init(argc, argv,"test_turtle_mani_with_kine");
+    ros::NodeHandle nh;
 
-	ros::Publisher chatter_pub = nh.advertise<std_msgs::Int32>("check_mode", 1);
+    ros::Publisher chatter_pub = nh.advertise<std_msgs::Int32>("check_mode", 1);
     ros::Publisher fin_call_pubb = nh.advertise<std_msgs::Bool>("fin_call_pub", 1); 
-	ros::Publisher gripper_error_check_pub = nh.advertise<std_msgs::Int32>("gripper_error_check", 1);
-	ros::Subscriber ppw_sub = nh.subscribe("pick_or_place_pub", 1, ppw_value); 
+    ros::Publisher gripper_error_check_pub = nh.advertise<std_msgs::Int32>("gripper_error_check", 1);
+    ros::Subscriber ppw_sub = nh.subscribe("pick_or_place_pub", 1, ppw_value); 
     ros::Subscriber fin_act_sub = nh.subscribe("fin_act", 1, finish_act_value);
 
     fin_act_value = true; //처음에는 동작 해야하니까 기본값으 true로 
@@ -440,7 +427,6 @@ int main(int argc, char **argv){
             if(fin_act_value){
                 ros::Duration(4.0).sleep(); //place 처럼 이거 아래로 내려보기
 
-
                 if(num >= 4){ //Pick[4] 이상
                     num = 0;
                     fin_call.data = true;
@@ -448,26 +434,25 @@ int main(int argc, char **argv){
                     ROS_INFO("fin_call : %d", fin_call);
                     ROS_INFO("num == 4 fin_call_pub");
                     ppw = "out"; //ppw변수 바꿔놓는다.
-
                 }
-                else{ ////Pick[0~3] 
+                else{ //Pick[0~3] 
                     check_num.data = Pick[num];
-                    if(num == 2) ros::Duration(3.0).sleep(); //Pick[2] == 2 2번 동작은 gripper close 물체로 가는 동작이 시간이 걸려서 집게 닫는 동작을 조금 기다리게한다.
+                    if(num == 2) ros::Duration(3.0).sleep(); 
+                    //Pick[2] == 2 2번 동작은 gripper close인데 그 전 동작인 물체로 가는 동작이 시간이 걸려서 다음 동작을 조금 기다리게한다.
+                    
                     num++; //배열 인덱스 값 +1
                     
-                    fin_call.data = false;
-                    fin_call_pubb.publish(fin_call);
+                    fin_call.data = false; 
+                    fin_call_pubb.publish(fin_call); //아직 동작이 다 끝나지 않아서 false를 보내준다. 
                     ROS_INFO("fin_call : %d", fin_call);
-
 
                     chatter_pub.publish(check_num); //지금 Pick[num]의 숫자 보내준다. test_turtle_mani로
                     ROS_INFO("check_num : %d", check_num);
                 }
 
-                fin_act_value = false; //false로 안 바꾸면 계속 pick 동작 한다. 한 동작 다 하면 pick을 해야 해서 보낸 동작이 다 끝나서 다 끝났다고 보내주면 fin_act_value가 true가 되서 다시 동작을 하게 한다.
+                fin_act_value = false; 
+                //false로 안 바꾸면 계속 pick 동작 한다. 한 동작 다 하면 pick을 해야 해서 보낸 동작이 다 끝나서 다 끝났다고 보내주면 fin_act_value가 true가 되서 다시 동작을 하게 한다.
             }
-            
-
         }
         if(ppw == "place"){
             if(fin_act_value){
@@ -480,7 +465,6 @@ int main(int argc, char **argv){
 
                     ROS_INFO("num == 4 fin_call_pub");
                     ppw = "out";
-
                 }
                 else{
                     check_num.data = Place[num];
@@ -494,12 +478,10 @@ int main(int argc, char **argv){
                     chatter_pub.publish(check_num);
                     ROS_INFO("check_num : %d", check_num);
                 }
-
                 fin_act_value = false;
 
                 ros::Duration(4.0).sleep();
             }
-
         }
         if(ppw == "Wait"){ //Wait 들어오면 6 보낸다.
             num = 0;
@@ -513,9 +495,7 @@ int main(int argc, char **argv){
             fin_call_pubb.publish(fin_call);
 
             fin_act_value = true;
-
         }
-
         if(ppw == "wait"){ 
             check_num.data = 0;
 
@@ -527,8 +507,6 @@ int main(int argc, char **argv){
             
             fin_act_value = true;
         }
-    
-        
         ros::spinOnce();
         loop_rate.sleep();
 	}
