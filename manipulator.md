@@ -18,7 +18,7 @@
 
 - 2020AutoDeliveryRobot git
   - https://github.com/qmrmqmrm/2020AutoDeliveryRobot.git
-- AutonomousShippingRobot git (2021 프로젝트)
+- 2021AutonomousShippingRobot git (2021 프로젝트)
   - https://github.com/HyeWon33/AutonomousShippingRobot.git
 
 - ROBOTIS e-Manual TurtleBot3
