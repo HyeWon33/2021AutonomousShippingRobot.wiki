@@ -514,3 +514,5 @@ int main(int argc, char **argv){
 ~~~
 
 ![KakaoTalk_20220119_202813753](https://user-images.githubusercontent.com/52944554/150123926-cb4d5895-e3b9-4204-b8b8-5ebc6d2572ce.gif)
+
+_manipulator는 많은 오류가 있었습니다. 제가 코드를 이상하게 만들어서 오류가 생겼을 수 있는데 아무튼 오류가 많이 있었습니다. 로보티즈에 문의도 해봤는데 해결 방법 모르겠습니다. 쏘리_
