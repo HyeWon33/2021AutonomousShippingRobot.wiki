@@ -58,7 +58,13 @@
 
   e.g. frame = cv2.aruco.drawDetectedMarkers(frame, coners, ids)
 
-  
+#### 실행
+
+1. pi 에서 aruco 파일 실행
+
+```
+$ rosrun aruco aruco_pub.py
+```
 
 + #### aruco_pub.py
 
