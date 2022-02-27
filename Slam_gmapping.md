@@ -7,7 +7,7 @@ SLAM에는 gmapping, catogtapher 등이 있습니다.
 catkin_ws/src 위치에 slam_gmapping 패키지를 받습니다.
 
 ``` 
-git clone https://github.com/ros-perception/sla에m_gmapping.git
+git clone https://github.com/ros-perception/slam_gmapping.git
  ```
 
 catkin_ws/src 위치에 navigation 패키지를 만듭니다.
